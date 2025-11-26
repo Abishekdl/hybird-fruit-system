@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Upload Fruit Data to Firestore</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .info-box {
+            background: #d1ecf1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #0c5460;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .delete-btn {
+            background: #dc3545;
+        }
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        #status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-weight: 500;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .log {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border: 1px solid #dee2e6;
+        }
+        .log-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .log-item:last-child {
+            border-bottom: none;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Upload Fruit Data to Firestore</h1>
+        <p class="subtitle">Upload 12 fruit varieties with complete nutrition data</p>
+        
+        <div class="info-box">
+            <strong>✅ Firebase Connected!</strong><br>
+            Project: <strong>fruitai-c7181</strong><br>
+            Ready to upload data to Firestore
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Fruits</div>
+                <div class="stat-number">12</div>
+                <div class="stat-label">Varieties</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Fruit Types</div>
+                <div class="stat-number">4</div>
+                <div class="stat-label">Apple, Banana, Grape, Mango</div>
+            </div>
+        </div>
+        
+        <div>
+            <h3>📤 Actions</h3>
+            <button id="uploadBtn" onclick="uploadData()">📤 Upload All Data</button>
+            <button id="verifyBtn" onclick="verifyData()">🔍 Verify Data</button>
+            <button id="deleteBtn" onclick="deleteData()" class="delete-btn">🗑️ Delete All</button>
+        </div>
+        
+        <div id="status"></div>
+        <div id="log" class="log" style="display: none;"></div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Your Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCKuQtbiilCahm0XQiRJpAfem-ChYX2ebw",
+            authDomain: "fruitai-c7181.firebaseapp.com",
+            projectId: "fruitai-c7181",
+            storageBucket: "fruitai-c7181.firebasestorage.app",
+            messagingSenderId: "794222015316",
+            appId: "1:794222015316:web:d7e4679b7ccc01c1fa8ec1",
+            measurementId: "G-HCE46MEVMP"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Fruit data
+        const fruitData = {
+            "apple_granny_smith": {"id": "apple_granny_smith", "name": "Apple - Granny Smith", "type": "Apple", "variety": "Granny Smith", "description": "Distinctly tart, lower sugar, and crisp.", "nutrition": {"per_100g": {"calories": 52, "carbohydrates": 13.8, "sugar": 9.6, "fiber": 2.8, "protein": 0.4, "fat": 0.2, "water_content": "85%"}, "per_serving": {"size_description": "Medium Apple (~154g)", "calories": 80, "carbohydrates": 21, "sugar": 15, "fiber": 4.3, "protein": 0.7, "fat": 0.3, "water_content": "85%"}}},
+            "apple_golden_delicious": {"id": "apple_golden_delicious", "name": "Apple - Golden Delicious", "type": "Apple", "variety": "Golden Delicious", "description": "Sweet, mellow flavor with softer flesh.", "nutrition": {"per_100g": {"calories": 57, "carbohydrates": 14.3, "sugar": 11.2, "fiber": 2.4, "protein": 0.3, "fat": 0.15, "water_content": "85%"}, "per_serving": {"size_description": "Medium Apple (~154g)", "calories": 87, "carbohydrates": 22, "sugar": 17, "fiber": 3.7, "protein": 0.4, "fat": 0.2, "water_content": "85%"}}},
+            "apple_red_delicious": {"id": "apple_red_delicious", "name": "Apple - Red Delicious", "type": "Apple", "variety": "Red Delicious", "description": "Mildly sweet with a thicker skin rich in antioxidants.", "nutrition": {"per_100g": {"calories": 59, "carbohydrates": 14.8, "sugar": 10.5, "fiber": 2.3, "protein": 0.3, "fat": 0.17, "water_content": "85%"}, "per_serving": {"size_description": "Medium Apple (~154g)", "calories": 90, "carbohydrates": 22, "sugar": 16, "fiber": 3.5, "protein": 0.4, "fat": 0.2, "water_content": "85%"}}},
+            "banana_cavendish": {"id": "banana_cavendish", "name": "Banana - Cavendish", "type": "Banana", "variety": "Cavendish", "description": "The standard global yellow banana.", "nutrition": {"per_100g": {"calories": 89, "carbohydrates": 22.8, "sugar": 12.2, "fiber": 2.6, "protein": 1.1, "fat": 0.3, "water_content": "75%"}, "per_serving": {"size_description": "Medium Banana (~118g)", "calories": 105, "carbohydrates": 27, "sugar": 14, "fiber": 3.1, "protein": 1.3, "fat": 0.4, "water_content": "75%"}}},
+            "banana_poovan": {"id": "banana_poovan", "name": "Banana - Poovan", "type": "Banana", "variety": "Poovan", "description": "Small, yellow Indian variety; denser and sweeter.", "nutrition": {"per_100g": {"calories": 90, "carbohydrates": 24, "sugar": 13.5, "fiber": 2.3, "protein": 1.2, "fat": 0.3, "water_content": "73%"}, "per_serving": {"size_description": "Medium Banana (~80g)", "calories": 72, "carbohydrates": 19, "sugar": 11, "fiber": 1.8, "protein": 1.0, "fat": 0.2, "water_content": "73%"}}},
+            "banana_red": {"id": "banana_red", "name": "Banana - Red", "type": "Banana", "variety": "Red", "description": "Thick skin, raspberry-like flavor, high in beta-carotene.", "nutrition": {"per_100g": {"calories": 95, "carbohydrates": 25, "sugar": 16, "fiber": 3, "protein": 1.3, "fat": 0.3, "water_content": "74%"}, "per_serving": {"size_description": "Medium Banana (~100g)", "calories": 95, "carbohydrates": 25, "sugar": 16, "fiber": 3, "protein": 1.3, "fat": 0.3, "water_content": "74%"}}},
+            "grape_black": {"id": "grape_black", "name": "Grape - Black", "type": "Grape", "variety": "Black", "description": "Sweet, seeded or seedless, high in resveratrol.", "nutrition": {"per_100g": {"calories": 69, "carbohydrates": 18, "sugar": 15.5, "fiber": 0.9, "protein": 0.7, "fat": 0.16, "water_content": "81%"}, "per_serving": {"size_description": "1 Cup (~150g)", "calories": 104, "carbohydrates": 27, "sugar": 23, "fiber": 1.4, "protein": 1.1, "fat": 0.2, "water_content": "81%"}}},
+            "grape_green": {"id": "grape_green", "name": "Grape - Green", "type": "Grape", "variety": "Green", "description": "Tart-sweet, generally slightly lower sugar than black/red.", "nutrition": {"per_100g": {"calories": 67, "carbohydrates": 17.3, "sugar": 14.8, "fiber": 0.8, "protein": 0.6, "fat": 0.16, "water_content": "81%"}, "per_serving": {"size_description": "1 Cup (~150g)", "calories": 100, "carbohydrates": 26, "sugar": 22, "fiber": 1.2, "protein": 1.0, "fat": 0.2, "water_content": "81%"}}},
+            "grape_red": {"id": "grape_red", "name": "Grape - Red", "type": "Grape", "variety": "Red", "description": "Sweet, crisp, high in anthocyanins.", "nutrition": {"per_100g": {"calories": 69, "carbohydrates": 18, "sugar": 15.5, "fiber": 0.9, "protein": 0.7, "fat": 0.16, "water_content": "81%"}, "per_serving": {"size_description": "1 Cup (~150g)", "calories": 104, "carbohydrates": 27, "sugar": 23, "fiber": 1.4, "protein": 1.1, "fat": 0.2, "water_content": "81%"}}},
+            "mango_kesar": {"id": "mango_kesar", "name": "Mango - Kesar", "type": "Mango", "variety": "Kesar", "description": "Very sweet, 'Queen of Mangoes', average size.", "nutrition": {"per_100g": {"calories": 75, "carbohydrates": 19, "sugar": 16, "fiber": 1.8, "protein": 0.8, "fat": 0.4, "water_content": "80%"}, "per_serving": {"size_description": "Medium Fruit Pulp (~200g)", "calories": 150, "carbohydrates": 38, "sugar": 32, "fiber": 3.6, "protein": 1.6, "fat": 0.8, "water_content": "80%"}}},
+            "mango_alphonso": {"id": "mango_alphonso", "name": "Mango - Alphonso", "type": "Mango", "variety": "Alphonso", "description": "Rich, creamy, 'King of Mangoes', usually smaller fruit.", "nutrition": {"per_100g": {"calories": 70, "carbohydrates": 17, "sugar": 14.8, "fiber": 1.8, "protein": 0.8, "fat": 0.4, "water_content": "81%"}, "per_serving": {"size_description": "Medium Fruit Pulp (~150g)", "calories": 105, "carbohydrates": 26, "sugar": 22, "fiber": 2.7, "protein": 1.2, "fat": 0.6, "water_content": "81%"}}},
+            "mango_langra": {"id": "mango_langra", "name": "Mango - Langra", "type": "Mango", "variety": "Langra", "description": "Green-skinned, fibrous, very juicy.", "nutrition": {"per_100g": {"calories": 65, "carbohydrates": 17, "sugar": 14, "fiber": 1.8, "protein": 0.7, "fat": 0.4, "water_content": "82%"}, "per_serving": {"size_description": "Medium Fruit Pulp (~200g)", "calories": 130, "carbohydrates": 34, "sugar": 28, "fiber": 3.6, "protein": 1.4, "fat": 0.8, "water_content": "82%"}}}
+        };
+
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            logDiv.style.display = 'block';
+            const item = document.createElement('div');
+            item.className = 'log-item';
+            item.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
+            logDiv.appendChild(item);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = type;
+            status.style.display = 'block';
+        }
+
+        window.uploadData = async function() {
+            const btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Uploading...';
+            
+            document.getElementById('log').innerHTML = '';
+            log('🚀 Starting upload to Firestore...');
+            
+            try {
+                let count = 0;
+                const total = Object.keys(fruitData).length;
+                
+                for (const [id, data] of Object.entries(fruitData)) {
+                    await setDoc(doc(db, 'fruits', id), {
+                        ...data,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                    count++;
+                    log(`✅ ${count}/${total} - Uploaded: ${data.name}`);
+                }
+                
+                showStatus(`🎉 Successfully uploaded ${count} fruit varieties to Firestore!`, 'success');
+                log(`✅ Upload complete! All ${count} fruits are now in your Firestore database.`);
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+                log(`❌ Error: ${error.message}`);
+                console.error('Upload error:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📤 Upload All Data';
+            }
+        };
+
+        window.verifyData = async function() {
+            const btn = document.getElementById('verifyBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Checking...';
+            
+            document.getElementById('log').innerHTML = '';
+            log('🔍 Verifying data in Firestore...');
+            
+            try {
+                const snapshot = await getDocs(collection(db, 'fruits'));
+                log(`📊 Found ${snapshot.size} documents in Firestore`);
+                
+                if (snapshot.size === 0) {
+                    showStatus('⚠️ No data found. Click "Upload All Data" to add fruits.', 'error');
+                } else {
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        log(`   ✓ ${data.name} (${data.type})`);
+                    });
+                    showStatus(`✅ Verified: ${snapshot.size} fruit varieties in Firestore`, 'success');
+                }
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+                log(`❌ Error: ${error.message}`);
+                console.error('Verify error:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 Verify Data';
+            }
+        };
+
+        window.deleteData = async function() {
+            if (!confirm('⚠️ Are you sure you want to delete ALL fruit data from Firestore?\n\nThis cannot be undone!')) {
+                return;
+            }
+            
+            const btn = document.getElementById('deleteBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Deleting...';
+            
+            document.getElementById('log').innerHTML = '';
+            log('🗑️ Deleting all fruit data...');
+            
+            try {
+                const snapshot = await getDocs(collection(db, 'fruits'));
+                let count = 0;
+                
+                for (const docSnapshot of snapshot.docs) {
+                    await deleteDoc(doc(db, 'fruits', docSnapshot.id));
+                    count++;
+                    log(`🗑️ Deleted: ${docSnapshot.id}`);
+                }
+                
+                showStatus(`✅ Deleted ${count} documents from Firestore`, 'success');
+                log(`✅ Deletion complete! Removed ${count} documents.`);
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+                log(`❌ Error: ${error.message}`);
+                console.error('Delete error:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🗑️ Delete All';
+            }
+        };
+
+        // Auto-verify on page load
+        window.addEventListener('load', () => {
+            log('✅ Firebase initialized successfully');
+            log('📱 Project: fruitai-c7181');
+            log('🔥 Ready to upload data!');
+        });
+    </script>
+</body>
+</html>

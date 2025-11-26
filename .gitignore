@@ -1,0 +1,109 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+*.pyc
+.idea/
+# Virtual environments
+venv/
+ENV/
+env/
+
+# Model files (large files - don't upload to GitHub)
+*.pt
+*.pth
+*.h5
+*.onnx
+*.pb
+*.weights
+swin_small_results/
+*swin*.pt
+*swin*.pth
+hybrid_fruit_recognition.py
+
+# Test images (too many large files)
+test_images/
+
+# YOLO files
+yolo/
+swin_small_results\
+# Results and outputs
+*.json
+!package.json
+!package-lock.json
+!pubspec.lock
+!analysis_options.yaml
+!firebase.json
+
+fruit_recognition_app/README.md
+fruit_recognition_app/web/
+# Flutter/Dart
+fruit_recognition_app/.dart_tool/
+fruit_recognition_app/.flutter-plugins
+fruit_recognition_app/.flutter-plugins-dependencies
+fruit_recognition_app/.packages
+fruit_recognition_app/build/
+fruit_recognition_app/.metadata
+fruit_recognition_app/test/
+
+# Android
+fruit_recognition_app/android/.gradle/
+fruit_recognition_app/android/gradle/
+fruit_recognition_app/android/captures/
+fruit_recognition_app/android/local.properties
+fruit_recognition_app/android/.idea/
+fruit_recognition_app/android/app/build/
+
+# iOS
+fruit_recognition_app/ios/Pods/
+fruit_recognition_app/ios/.symlinks/
+fruit_recognition_app/ios/Flutter/Flutter.framework
+fruit_recognition_app/ios/Flutter/Flutter.podspec
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.iml
+fruit_recognition_app/.idea/
+fruit_recognition_app/*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+*.bak
+
+# Logs
+*.log
+
+fruit_recognition_app/firebase.json
+# Firebase
+google-services.json
+GoogleService-Info.plist
+firebase-debug.log
+.firebase/
+firestore-debug.log
+ui-debug.log
+firebase-export-*/
+
+# Environment variables
+.env
+.env.local
+
+# Temporary files
+*.tmp
+*.temp
+
+mobile_api.py
+MCP_SERVER_EXPLAINED.md
+MCP_SERVER.md
